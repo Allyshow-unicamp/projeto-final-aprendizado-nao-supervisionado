@@ -1,0 +1,11 @@
+# Python / Jupyter
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
+
+# Arquivos locais ignorados
+relatorio/
+instrucoes_para_agente_de_ia_projeto_final_mc847.md
