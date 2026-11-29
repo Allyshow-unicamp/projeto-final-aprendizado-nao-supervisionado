@@ -12,9 +12,11 @@ Este repositório contém a implementação completa, reprodutível e executada 
 ├── src/                                 # Módulos auxiliares importados pelo notebook
 │   ├── metrics.py                       # RMSE, MAE, NLL, Precision@10, Hit-Rate@10, NDCG@10, Bootstrap
 │   ├── models.py                        # Wrappers/implementações (CV, MF-SGD, PPCA, VAE, MF-IPW)
-│   └── latent_analysis.py               # PCA 2D, t-SNE, Ridge, LogisticRegression, Jaccard/Distâncias
+│   ├── latent_analysis.py               # PCA 2D, t-SNE, Ridge, LogisticRegression, Jaccard/Distâncias
+│   └── visualizations.py                # 8 visualizações estáticas extras (treinamento, otimização, avaliação)
 ├── results/                             # Saídas geradas automaticamente para o relatório
-│   ├── figures/                         # Gráficos em alta resolução (.png e .pdf)
+│   ├── figures/                         # Gráficos principais em alta resolução (.png e .pdf)
+│   ├── figures_extra/                   # 8 visualizações extras (training/, optimization/, evaluation/)
 │   ├── tables/                          # Tabelas consolidadas (.csv, .md e .tex)
 │   └── SUMMARY_FOR_REPORT.md            # Resumo consolidado de tabelas e figuras por seção
 ├── unsupervised_assignment_2s2026.ipynb # Notebook principal preenchido e executado
@@ -40,6 +42,12 @@ Para executar todo o notebook em modo *headless* do zero e regenerar todas as ta
 
 ```bash
 uv run --with jupyter jupyter nbconvert --to notebook --execute --inplace unsupervised_assignment_2s2026.ipynb
+```
+
+Para gerar as 8 visualizações estáticas extras em `results/figures_extra/` (PNG 300 DPI + PDF vetorial):
+
+```bash
+uv run python -m src.visualizations
 ```
 
 ## Protocolo Experimental
@@ -112,4 +120,43 @@ Ponderar a perda da MF pelo inverso da propensão de observação ($w_i \propto 
 
 ![Etapa 3 — Erro Estratificado por Popularidade, IPS-RMSE e Norma dos Embeddings](results/figures/etapa3_ipw_stratified.png)
 
-> O mapeamento completo de todas as **18 figuras** e **16 tabelas** (em CSV, Markdown e LaTeX) para cada seção do relatório final está disponível em [`results/SUMMARY_FOR_REPORT.md`](results/SUMMARY_FOR_REPORT.md).
+---
+
+### 5. Visualizações Extras — Treinamento, Otimização e Exposição (`results/figures_extra/`)
+
+#### Treinamento e Convergência
+- **Treino vs. Validação (Fold 1):** evidencia o sobreajuste do VAE Não Linear após a época 181 (`gap = +0,3069`) em contraste com o platô estável do VAE Linear.
+
+![Curvas de Treinamento vs. Validação](results/figures_extra/training/training_validation_curves.png)
+
+- **Decomposição da Perda do VAE:** separa reconstrução, divergência KL e ELBO, evidenciando *posterior collapse* em $\beta = 5{,}0$ (`KL = 0,16 nats`) frente ao sobreajuste em $\beta = 0{,}1$ (`KL = 18,68 nats`).
+
+![Decomposição da Função Objetivo do VAE](results/figures_extra/training/vae_loss_decomposition.png)
+
+- **Convergência do PPCA (EM):** crescimento monótono da log-verossimilhança marginal exata no treino, estabilidade na validação e queda rápida de $|\Delta \mathcal{L}_t|$ abaixo de $10^{-4}$ por volta da iteração 15.
+
+![Convergência e Estabilidade do EM no PPCA](results/figures_extra/training/ppca_convergence.png)
+
+#### Otimização e Estabilidade
+- **Estabilidade entre Folds (5-fold CV):** distribuição completa do RMSE de validação com os 5 folds individuais sobrepostos para as melhores configurações de cada modelo.
+
+![Boxplot dos 5 Folds de Validação Cruzada](results/figures_extra/optimization/cv_fold_boxplots.png)
+
+- **Coordenadas Paralelas:** exploração conjunta dos hiperparâmetros da MF e do PPCA, expondo visualmente o cruzamento entre ótimo de RMSE e ótimo de NLL.
+
+![Coordenadas Paralelas — MF e PPCA Grid CV](results/figures_extra/optimization/parallel_coordinates.png)
+
+#### Avaliação de Ranking, Resíduos e Concentração
+- **Ranking em Função de $K \in \{1, 5, 10, 20, 50\}$:** confirma a liderança consistente da `MF (sem vieses)` em `Precision@K`, `NDCG@K`, `Hit-Rate@K` e `Coverage@K` (~79% de cobertura em $K=50$).
+
+![Métricas de Ranking e Cobertura por K](results/figures_extra/evaluation/ranking_at_k.png)
+
+- **Diagnóstico de Resíduos ($e_{ui} = r_{ui} - \hat{r}_{ui}$):** assimetria negativa (`skew = -0,35 a -0,42`) e regressão à média em todos os modelos (superestimação de notas 1–2 e subestimação de nota 5).
+
+![Distribuição dos Resíduos e Viés Condicional por Nota](results/figures_extra/evaluation/residual_distribution.png)
+
+- **Curva de Lorenz e Índice de Gini (Top-10):** `MF (sem vieses)` reduz o Gini para `0,929` e corta a concentração no Top-1% de filmes quase pela metade (`45,6%`), enquanto `MF-IPW` (`0,989`) desloca recomendações para filmes menos populares mas mantém alta concentração em poucos itens de nicho.
+
+![Curva de Lorenz e Índice de Gini — Exposição Top-10](results/figures_extra/evaluation/lorenz_gini.png)
+
+> O mapeamento completo de todas as **26 figuras** (18 principais + 8 extras) e **20 tabelas** (em CSV, Markdown e LaTeX) para cada seção do relatório final está disponível em [`results/SUMMARY_FOR_REPORT.md`](results/SUMMARY_FOR_REPORT.md).

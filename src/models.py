@@ -291,11 +291,14 @@ class TorchMatrixFactorization:
         self.user_bias: NDArray[np.float64] = np.array([])
         self.item_bias: NDArray[np.float64] = np.array([])
         self.history: list[float] = []
+        self.train_rmse_history: list[float] = []
+        self.val_rmse_history: list[float] = []
 
     def fit(
         self,
         train_df: pd.DataFrame,
         sample_weights: NDArray[np.float64] | None = None,
+        val_df: pd.DataFrame | None = None,
     ) -> None:
         ratings_np = train_df["rating"].to_numpy(dtype=np.float32)
         users_np = train_df["user_id"].to_numpy(dtype=np.int64)
@@ -329,8 +332,16 @@ class TorchMatrixFactorization:
         weights_t = torch.tensor(weights_np, dtype=torch.float32, device=self.device)
         mu_t = torch.tensor(self.global_mean, dtype=torch.float32, device=self.device)
 
+        val_u_t = val_i_t = val_r_t = None
+        if val_df is not None:
+            val_u_t = torch.tensor(val_df["user_id"].to_numpy(dtype=np.int64), dtype=torch.long, device=self.device)
+            val_i_t = torch.tensor(val_df["item_id"].to_numpy(dtype=np.int64), dtype=torch.long, device=self.device)
+            val_r_t = torch.tensor(val_df["rating"].to_numpy(dtype=np.float32), dtype=torch.float32, device=self.device)
+
         n_samples = len(ratings_np)
         self.history = []
+        self.train_rmse_history = []
+        self.val_rmse_history = []
 
         for _ in range(self.n_epochs):
             perm = torch.randperm(n_samples, device=self.device)
@@ -368,6 +379,18 @@ class TorchMatrixFactorization:
                 epoch_sq_err += err.detach().pow(2).sum()
 
             self.history.append(float(torch.sqrt(epoch_sq_err / n_samples).item()))
+
+            if val_u_t is not None and val_i_t is not None and val_r_t is not None:
+                with torch.no_grad():
+                    tr_pred = mu_t + (u_emb[users_t] * i_emb[items_t]).sum(dim=1)
+                    va_pred = mu_t + (u_emb[val_u_t] * i_emb[val_i_t]).sum(dim=1)
+                    if self.use_biases:
+                        tr_pred = tr_pred + u_bias[users_t] + i_bias[items_t]
+                        va_pred = va_pred + u_bias[val_u_t] + i_bias[val_i_t]
+                    tr_rmse = torch.sqrt(torch.mean((ratings_t - torch.clamp(tr_pred, 1.0, 5.0)).pow(2)))
+                    va_rmse = torch.sqrt(torch.mean((val_r_t - torch.clamp(va_pred, 1.0, 5.0)).pow(2)))
+                    self.train_rmse_history.append(float(tr_rmse.item()))
+                    self.val_rmse_history.append(float(va_rmse.item()))
 
         if self.device.type == "cuda":
             torch.cuda.synchronize()
@@ -465,7 +488,12 @@ class IPWMatrixFactorization(TorchMatrixFactorization):
         self.propensity_mode = propensity_mode
         self.clip_min = clip_min
 
-    def fit(self, train_df: pd.DataFrame, sample_weights: NDArray[np.float64] | None = None) -> None:
+    def fit(
+        self,
+        train_df: pd.DataFrame,
+        sample_weights: NDArray[np.float64] | None = None,
+        val_df: pd.DataFrame | None = None,
+    ) -> None:
         n_users = int(train_df["user_id"].max()) + 1 if self.n_users is None else self.n_users
         n_items = int(train_df["item_id"].max()) + 1 if self.n_items is None else self.n_items
         if sample_weights is None:
@@ -477,7 +505,7 @@ class IPWMatrixFactorization(TorchMatrixFactorization):
                 clip_min=self.clip_min,
             )
             sample_weights = compute_ipw_weights(props, gamma=self.gamma)
-        super().fit(train_df, sample_weights=sample_weights)
+        super().fit(train_df, sample_weights=sample_weights, val_df=val_df)
 
 
 class PPCA:
@@ -508,15 +536,24 @@ class PPCA:
         self.item_means: NDArray[np.float64] = np.array([])
         self.user_covariances: NDArray[np.float64] = np.array([])
         self.history: list[float] = []
+        self.ll_history: list[float] = []
+        self.val_rmse_history: list[float] = []
+        self.val_ll_history: list[float] = []
 
-    def fit(self, train_df: pd.DataFrame) -> None:
+    def fit(
+        self,
+        train_df: pd.DataFrame,
+        val_df: pd.DataFrame | None = None,
+    ) -> None:
         X = ratings_to_matrix(train_df, n_users=self.n_users, n_items=self.n_items)
         observed = ~np.isnan(X)
         values = np.where(observed, X, 0.0)
         weights = observed.astype(np.float64)
 
         counts = observed.sum(axis=0)
-        global_mean = float(values.sum() / observed.sum())
+        user_obs_counts = observed.sum(axis=1).astype(np.float64)
+        total_obs = float(observed.sum())
+        global_mean = float(values.sum() / total_obs)
         self.item_means = np.divide(
             values.sum(axis=0),
             counts,
@@ -537,7 +574,17 @@ class PPCA:
 
         obs_u, obs_i = np.where(observed)
         obs_r = X[obs_u, obs_i]
+        val_u = val_i = val_r = None
+        if val_df is not None:
+            val_u = val_df["user_id"].to_numpy(dtype=np.intp)
+            val_i = val_df["item_id"].to_numpy(dtype=np.intp)
+            val_r = val_df["rating"].to_numpy(dtype=np.float64)
+
         self.history = []
+        self.ll_history = []
+        self.val_rmse_history = []
+        self.val_ll_history = []
+        log_2pi_s2 = float(np.log(2.0 * np.pi * sigma2))
 
         for _ in range(self.n_epochs):
             # E-step: exact Gaussian posterior per user given observed items Omega_u
@@ -546,8 +593,19 @@ class PPCA:
             precision = eye_k[None, :, :] + sum_ww / sigma2
             self.user_covariances = np.linalg.inv(precision)
 
-            rhs = (centered @ self.item_embeddings) / sigma2
+            wy = centered @ self.item_embeddings  # W_u^T y_u per user
+            rhs = wy / sigma2
             self.user_embeddings = (self.user_covariances @ rhs[:, :, None])[:, :, 0]
+
+            # Exact observed-data marginal log-likelihood via Woodbury & matrix determinant lemma
+            _, logdet_M = np.linalg.slogdet(precision)
+            quad_term = (
+                np.sum(centered**2, axis=1) - np.sum(self.user_embeddings * wy, axis=1)
+            ) / sigma2
+            marginal_ll_per_rating = float(
+                -0.5 * np.sum(user_obs_counts * log_2pi_s2 + logdet_M + quad_term) / total_obs
+            )
+            self.ll_history.append(marginal_ll_per_rating)
 
             # M-step: solve (k+1)x(k+1) system per movie for theta_i = (mu_i, w_i)
             user_means = np.column_stack((np.ones(n_users), self.user_embeddings))
@@ -579,6 +637,12 @@ class PPCA:
                 self.user_embeddings[obs_u] * self.item_embeddings[obs_i], axis=1
             )
             self.history.append(float(np.sqrt(np.mean((obs_r - preds_obs) ** 2))))
+
+            if val_u is not None and val_i is not None and val_r is not None:
+                val_preds = self.predict(val_u, val_i)
+                self.val_rmse_history.append(rmse(val_r, val_preds))
+                val_lp = self.predict_log_proba(val_u, val_i, val_r)
+                self.val_ll_history.append(float(np.mean(val_lp)))
 
         # Final E-step with converged parameters
         centered = np.where(observed, X - self.item_means, 0.0)
@@ -653,18 +717,27 @@ class VAE:
         self.n_users = n_users
         self.n_items = n_items
         self.history: list[float] = []
+        self.recon_history: list[float] = []
+        self.kl_history: list[float] = []
+        self.train_rmse_history: list[float] = []
+        self.val_rmse_history: list[float] = []
         self.user_embeddings: NDArray[np.float64] = np.array([])
         self.user_variances: NDArray[np.float64] = np.array([])
         self.item_embeddings: NDArray[np.float64] = np.array([])
         self.item_means: NDArray[np.float64] = np.array([])
 
-    def fit(self, train_df: pd.DataFrame) -> None:
+    def fit(
+        self,
+        train_df: pd.DataFrame,
+        val_df: pd.DataFrame | None = None,
+    ) -> None:
         X_np = ratings_to_matrix(train_df, n_users=self.n_users, n_items=self.n_items)
         observed = ~np.isnan(X_np)
         values = np.where(observed, X_np, 0.0)
 
         X = torch.tensor(values, dtype=torch.float32, device=self.device)
         mask = torch.tensor(observed, dtype=torch.float32, device=self.device)
+        obs_count_t = mask.sum()
 
         n_users, n_items = X.shape
         k = self.n_factors
@@ -700,8 +773,18 @@ class VAE:
         ]
         optimizer = torch.optim.Adam(parameters, lr=self.learning_rate)
 
+        val_u_t = val_i_t = val_r_t = None
+        if val_df is not None:
+            val_u_t = torch.tensor(val_df["user_id"].to_numpy(dtype=np.int64), dtype=torch.long, device=self.device)
+            val_i_t = torch.tensor(val_df["item_id"].to_numpy(dtype=np.int64), dtype=torch.long, device=self.device)
+            val_r_t = torch.tensor(val_df["rating"].to_numpy(dtype=np.float32), dtype=torch.float32, device=self.device)
+
         log_const = float(np.log(2.0 * np.pi * self.sigma2))
         self.history = []
+        self.recon_history = []
+        self.kl_history = []
+        self.train_rmse_history = []
+        self.val_rmse_history = []
 
         for _ in range(self.n_epochs):
             optimizer.zero_grad()
@@ -730,6 +813,18 @@ class VAE:
             optimizer.step()
 
             self.history.append((-loss.detach()).item())
+            self.recon_history.append(float((-log_likelihood.detach() / n_users).item()))
+            self.kl_history.append(float((kl.detach() / n_users).item()))
+
+            if val_u_t is not None and val_i_t is not None and val_r_t is not None:
+                with torch.no_grad():
+                    det_preds = self.decoder(self.user_means)
+                    tr_sq = (mask * (X - torch.clamp(det_preds, 1.0, 5.0)).pow(2)).sum()
+                    tr_rmse = torch.sqrt(tr_sq / obs_count_t)
+                    va_pred = det_preds[val_u_t, val_i_t]
+                    va_rmse = torch.sqrt(torch.mean((val_r_t - torch.clamp(va_pred, 1.0, 5.0)).pow(2)))
+                    self.train_rmse_history.append(float(tr_rmse.item()))
+                    self.val_rmse_history.append(float(va_rmse.item()))
 
         if self.device.type == "cuda":
             torch.cuda.synchronize()
@@ -760,8 +855,8 @@ class VAE:
         user_id: NDArray[np.intp],
         item_id: NDArray[np.intp],
     ) -> NDArray[np.float64]:
-        users = torch.as_tensor(user_id, dtype=torch.long, device=self.device)
-        items = torch.as_tensor(item_id, dtype=torch.long, device=self.device)
+        users = torch.tensor(np.asarray(user_id, dtype=np.int64), dtype=torch.long, device=self.device)
+        items = torch.tensor(np.asarray(item_id, dtype=np.int64), dtype=torch.long, device=self.device)
         with torch.no_grad():
             z = torch.as_tensor(
                 self.user_embeddings, dtype=torch.float32, device=self.device
@@ -785,9 +880,9 @@ class VAE:
         n_samples: int = 100,
         chunk: int = 2048,
     ) -> NDArray[np.float64]:
-        users = torch.as_tensor(user_id, dtype=torch.long, device=self.device)
-        items = torch.as_tensor(item_id, dtype=torch.long, device=self.device)
-        ratings_t = torch.as_tensor(ratings, dtype=torch.float32, device=self.device)
+        users = torch.tensor(np.asarray(user_id, dtype=np.int64), dtype=torch.long, device=self.device)
+        items = torch.tensor(np.asarray(item_id, dtype=np.int64), dtype=torch.long, device=self.device)
+        ratings_t = torch.tensor(np.asarray(ratings, dtype=np.float32), dtype=torch.float32, device=self.device)
         user_means = torch.as_tensor(
             self.user_embeddings, dtype=torch.float32, device=self.device
         )

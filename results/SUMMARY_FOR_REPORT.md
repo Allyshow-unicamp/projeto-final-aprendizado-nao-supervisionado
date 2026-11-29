@@ -397,3 +397,23 @@ MF-IPW (item, gamma=0.25) & 0.9173 [0.9080, 0.9269] & 0.9480 [0.9317, 0.9652] & 
 - `results/figures/etapa3_ipw_stratified.png` (OK)
 
 ---
+
+## Visualizações Extras (`results/figures_extra/`, geradas via `uv run python -m src.visualizations`)
+
+Todas exportadas em **PNG (300 DPI)** e **PDF vetorial** usando apenas Matplotlib e Seaborn, sem vazamento do conjunto de teste:
+
+### 1. Treinamento (`results/figures_extra/training/`)
+- `results/figures_extra/training/training_validation_curves.{png,pdf}` — Curvas de treino vs. validação (Fold 1) para MF, MF-IPW, VAE Linear e VAE Não Linear (evidencia o sobreajuste do VAE Não Linear após a época 181, gap final `+0.3069`).
+- `results/figures_extra/training/vae_loss_decomposition.{png,pdf}` — Decomposição em Erro de Reconstrução, Divergência KL e ELBO (evidencia *posterior collapse* em $\beta=5.0$ com KL final `0.16 nats` vs. `18.68 nats` em $\beta=0.1$).
+- `results/figures_extra/training/ppca_convergence.{png,pdf}` — Log-verossimilhança marginal exata no treino (monótona no EM), log-verossimilhança preditiva na validação e taxa $|\Delta \mathcal{L}_t|$ em escala log.
+
+### 2. Otimização (`results/figures_extra/optimization/`)
+- `results/figures_extra/optimization/cv_fold_boxplots.{png,pdf}` — Distribuição do Val RMSE nos 5 folds (com os 5 pontos individuais) para as melhores configurações dos 8 modelos (`results/tables/cv_fold_scores.csv`).
+- `results/figures_extra/optimization/parallel_coordinates.{png,pdf}` — Coordenadas paralelas dos grids de hiperparâmetros da MF e do PPCA (evidenciando o cruzamento entre ótimo de Val RMSE e ótimo de Val NLL).
+
+### 3. Avaliação e Exposição (`results/figures_extra/evaluation/`)
+- `results/figures_extra/evaluation/ranking_at_k.{png,pdf}` — `Precision@K`, `NDCG@K`, `Hit-Rate@K` e `Coverage@K` para $K \in \{1, 5, 10, 20, 50\}$ (`results/tables/ranking_at_k.csv`).
+- `results/figures_extra/evaluation/residual_distribution.{png,pdf}` — Densidade dos resíduos $e_{ui} = r_{ui} - \hat{r}_{ui}$ e viés condicional por nota real (`results/tables/residual_summary.csv`).
+- `results/figures_extra/evaluation/lorenz_gini.{png,pdf}` — Curva de Lorenz (com zoom no Top-10%) e Índice de Gini da exposição Top-10 (`results/tables/lorenz_gini_summary.csv`).
+
+---

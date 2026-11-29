@@ -1,0 +1,12 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Modelo & Gini (Top-10) & Coverage@10 (\%) & Exposicao Top-1\% Filmes (\%) & Exposicao Top-5\% Filmes (\%) & Pop. Media Recomendada \\
+\midrule
+MF (sem vieses) & 0.9292 & 38.4067 & 45.5779 & 81.5589 & 145.8710 \\
+PPCA (EM) & 0.9867 & 11.3555 & 84.8780 & 98.6532 & 2.9936 \\
+MF (com vieses) & 0.9884 & 5.8264 & 83.5419 & 99.8515 & 136.8615 \\
+MF-IPW (γ=0.25) & 0.9889 & 6.7182 & 86.4263 & 99.6925 & 93.6612 \\
+VAE Linear & 0.9901 & 10.8799 & 93.6585 & 98.7911 & 2.8140 \\
+Baseline Aditiva & 0.9927 & 1.7836 & 97.6670 & 100.0000 & 143.2223 \\
+\bottomrule
+\end{tabular}
