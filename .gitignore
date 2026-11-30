@@ -8,5 +8,5 @@ __pycache__/
 
 # Arquivos locais ignorados (mantendo apenas o PDF final do relatório)
 relatorio/*
-!relatorio/relatorio_mc847.pdf
-instrucoes_para_agente_de_ia_projeto_final_mc847.md
+
+
