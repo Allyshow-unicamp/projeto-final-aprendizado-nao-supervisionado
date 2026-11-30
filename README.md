@@ -159,4 +159,4 @@ Ponderar a perda da MF pelo inverso da propensão de observação ($w_i \propto 
 
 ![Curva de Lorenz e Índice de Gini — Exposição Top-10](results/figures_extra/evaluation/lorenz_gini.png)
 
-> O mapeamento completo de todas as **26 figuras** (18 principais + 8 extras) e **20 tabelas** (em CSV, Markdown e LaTeX) para cada seção do relatório final está disponível em [`results/SUMMARY_FOR_REPORT.md`](results/SUMMARY_FOR_REPORT.md).
+> O mapeamento completo de todas as **27 figuras** (19 principais + 8 extras) e **26 tabelas** (em CSV, Markdown e LaTeX) para cada seção do relatório final está disponível em [`results/SUMMARY_FOR_REPORT.md`](results/SUMMARY_FOR_REPORT.md).
