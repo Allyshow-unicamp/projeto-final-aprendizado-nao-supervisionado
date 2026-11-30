@@ -1,8 +1,8 @@
 Modelo,Backend,Treino (s),Inferência Teste 20K (ms),Inferência Matriz 1.58M (ms)
-MF (SGD Ref.),Python CPU (20 ep),11.1967,0.997,7.108
-MF (SGD PyTorch),PyTorch cuda (30 ep),2.1798,0.966,3.716
-PPCA (EM),NumPy BLAS CPU (80 ep),1.6312,1.15,3.12
-VAE Linear (CPU),PyTorch CPU (500 ep),2.5845,0.482,1.492
-VAE Não Linear (CPU),PyTorch CPU (500 ep),3.0689,1.37,1.636
-VAE Linear (CUDA),PyTorch CUDA (500 ep),1.264,0.424,1.85
-VAE Não Linear (CUDA),PyTorch CUDA (500 ep),0.9439,0.524,1.975
+MF (SGD Ref.),Python CPU (20 ep),11.7369,0.916,15.134
+MF (SGD PyTorch),PyTorch cuda (30 ep),2.2529,0.975,5.101
+PPCA (EM),NumPy BLAS CPU (80 ep),1.9713,1.325,3.062
+VAE Linear (CPU),PyTorch CPU (500 ep),2.5498,12.457,2.249
+VAE Não Linear (CPU),PyTorch CPU (500 ep),3.2728,1.515,1.453
+VAE Linear (CUDA),PyTorch CUDA (500 ep),1.2825,0.399,1.943
+VAE Não Linear (CUDA),PyTorch CUDA (500 ep),0.9882,0.548,1.997

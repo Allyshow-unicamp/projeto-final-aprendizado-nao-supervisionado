@@ -4,8 +4,8 @@
 - **Hardware utilizado:** `cuda` (NVIDIA GeForce RTX 4070 Laptop GPU)
 - **Split:** 80% treino (80,696 notas) / 20% teste (19,304 notas), estratificado por usuário (`split_ratings`).
 - **Validação Cruzada:** 5 folds estratificados por usuário estritamente no treino.
-- **Total de figuras geradas:** 18 (em `.png` 300 dpi e `.pdf` vetorial em `results/figures/`).
-- **Total de tabelas geradas:** 16 (em `.csv`, `.md` e `.tex` em `results/tables/`).
+- **Total de figuras geradas:** 19 (em `.png` 300 dpi e `.pdf` vetorial em `results/figures/`).
+- **Total de tabelas geradas:** 26 (em `.csv`, `.md` e `.tex` em `results/tables/`).
 
 ---
 
@@ -77,9 +77,9 @@ Usuários com >=1 item relevante (r>=4) no teste & 929 / 943 (98.5\%) \\
 | Modelo | Hiperparâmetros (CV) | Val RMSE (5-fold) | Test RMSE (IC 95%) | Test MAE (IC 95%) | Precision@10 | Hit-Rate@10 | NDCG@10 | Coverage@10 | Tempo Treino (s) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Baseline Aditiva | lambda_u=5, lambda_i=3 | 0.9433 ± 0.0047 | 0.9355 [0.9259, 0.9450] | 0.7387 [0.7311, 0.7468] | 0.0609 | 0.3466 | 0.0618 | 0.018 | 0.0140 |
-| PCA com Imputação | k=10 | 0.9913 ± 0.0044 | 0.9735 [0.9633, 0.9832] | 0.7697 [0.7615, 0.7781] | 0.0025 | 0.0205 | 0.0044 | 0.017 | 0.2740 |
-| MF (com vieses) | k=40, lz=0.1, lb=0.05 | 0.9281 ± 0.0048 | 0.9123 [0.9031, 0.9220] | 0.7190 [0.7115, 0.7270] | 0.0617 | 0.3671 | 0.0657 | 0.058 | 2.1070 |
-| MF (sem vieses) | k=40, lz=0.1, no bias | 0.9518 ± 0.0051 | 0.9283 [0.9190, 0.9384] | 0.7354 [0.7276, 0.7438] | 0.0833 | 0.4295 | 0.0978 | 0.384 | 1.6580 |
+| PCA com Imputação | k=10 | 0.9913 ± 0.0044 | 0.9735 [0.9633, 0.9832] | 0.7697 [0.7615, 0.7781] | 0.0025 | 0.0205 | 0.0044 | 0.017 | 0.4100 |
+| MF (com vieses) | k=40, lz=0.1, lb=0.05 | 0.9281 ± 0.0048 | 0.9123 [0.9031, 0.9220] | 0.7190 [0.7115, 0.7270] | 0.0617 | 0.3671 | 0.0657 | 0.058 | 2.0280 |
+| MF (sem vieses) | k=40, lz=0.1, no bias | 0.9518 ± 0.0051 | 0.9283 [0.9190, 0.9384] | 0.7354 [0.7276, 0.7438] | 0.0833 | 0.4295 | 0.0978 | 0.384 | 1.4720 |
 
 <details><summary>LaTeX (etapa1_results.tex)</summary>
 
@@ -89,9 +89,9 @@ Usuários com >=1 item relevante (r>=4) no teste & 929 / 943 (98.5\%) \\
 Modelo & Hiperparâmetros (CV) & Val RMSE (5-fold) & Test RMSE (IC 95\%) & Test MAE (IC 95\%) & Precision@10 & Hit-Rate@10 & NDCG@10 & Coverage@10 & Tempo Treino (s) \\
 \midrule
 Baseline Aditiva & lambda\_u=5, lambda\_i=3 & 0.9433 ± 0.0047 & 0.9355 [0.9259, 0.9450] & 0.7387 [0.7311, 0.7468] & 0.0609 & 0.3466 & 0.0618 & 0.018 & 0.0140 \\
-PCA com Imputação & k=10 & 0.9913 ± 0.0044 & 0.9735 [0.9633, 0.9832] & 0.7697 [0.7615, 0.7781] & 0.0025 & 0.0205 & 0.0044 & 0.017 & 0.2740 \\
-MF (com vieses) & k=40, lz=0.1, lb=0.05 & 0.9281 ± 0.0048 & 0.9123 [0.9031, 0.9220] & 0.7190 [0.7115, 0.7270] & 0.0617 & 0.3671 & 0.0657 & 0.058 & 2.1070 \\
-MF (sem vieses) & k=40, lz=0.1, no bias & 0.9518 ± 0.0051 & 0.9283 [0.9190, 0.9384] & 0.7354 [0.7276, 0.7438] & 0.0833 & 0.4295 & 0.0978 & 0.384 & 1.6580 \\
+PCA com Imputação & k=10 & 0.9913 ± 0.0044 & 0.9735 [0.9633, 0.9832] & 0.7697 [0.7615, 0.7781] & 0.0025 & 0.0205 & 0.0044 & 0.017 & 0.4100 \\
+MF (com vieses) & k=40, lz=0.1, lb=0.05 & 0.9281 ± 0.0048 & 0.9123 [0.9031, 0.9220] & 0.7190 [0.7115, 0.7270] & 0.0617 & 0.3671 & 0.0657 & 0.058 & 2.0280 \\
+MF (sem vieses) & k=40, lz=0.1, no bias & 0.9518 ± 0.0051 & 0.9283 [0.9190, 0.9384] & 0.7354 [0.7276, 0.7438] & 0.0833 & 0.4295 & 0.0978 & 0.384 & 1.4720 \\
 \bottomrule
 \end{tabular}
 ```
@@ -134,13 +134,13 @@ VAE Não Linear & k=20, s2=2.0, h=64, beta=1 & 0.9592 [0.9492, 0.9698] & 0.7485 
 
 | Modelo | Backend | Treino (s) | Inferência Teste 20K (ms) | Inferência Matriz 1.58M (ms) |
 | --- | --- | --- | --- | --- |
-| MF (SGD Ref.) | Python CPU (20 ep) | 11.1967 | 0.9970 | 7.1080 |
-| MF (SGD PyTorch) | PyTorch cuda (30 ep) | 2.1798 | 0.9660 | 3.7160 |
-| PPCA (EM) | NumPy BLAS CPU (80 ep) | 1.6312 | 1.1500 | 3.1200 |
-| VAE Linear (CPU) | PyTorch CPU (500 ep) | 2.5845 | 0.4820 | 1.4920 |
-| VAE Não Linear (CPU) | PyTorch CPU (500 ep) | 3.0689 | 1.3700 | 1.6360 |
-| VAE Linear (CUDA) | PyTorch CUDA (500 ep) | 1.2640 | 0.4240 | 1.8500 |
-| VAE Não Linear (CUDA) | PyTorch CUDA (500 ep) | 0.9439 | 0.5240 | 1.9750 |
+| MF (SGD Ref.) | Python CPU (20 ep) | 11.7369 | 0.9160 | 15.1340 |
+| MF (SGD PyTorch) | PyTorch cuda (30 ep) | 2.2529 | 0.9750 | 5.1010 |
+| PPCA (EM) | NumPy BLAS CPU (80 ep) | 1.9713 | 1.3250 | 3.0620 |
+| VAE Linear (CPU) | PyTorch CPU (500 ep) | 2.5498 | 12.4570 | 2.2490 |
+| VAE Não Linear (CPU) | PyTorch CPU (500 ep) | 3.2728 | 1.5150 | 1.4530 |
+| VAE Linear (CUDA) | PyTorch CUDA (500 ep) | 1.2825 | 0.3990 | 1.9430 |
+| VAE Não Linear (CUDA) | PyTorch CUDA (500 ep) | 0.9882 | 0.5480 | 1.9970 |
 
 <details><summary>LaTeX (timing_comparison.tex)</summary>
 
@@ -149,13 +149,13 @@ VAE Não Linear & k=20, s2=2.0, h=64, beta=1 & 0.9592 [0.9492, 0.9698] & 0.7485 
 \toprule
 Modelo & Backend & Treino (s) & Inferência Teste 20K (ms) & Inferência Matriz 1.58M (ms) \\
 \midrule
-MF (SGD Ref.) & Python CPU (20 ep) & 11.1967 & 0.9970 & 7.1080 \\
-MF (SGD PyTorch) & PyTorch cuda (30 ep) & 2.1798 & 0.9660 & 3.7160 \\
-PPCA (EM) & NumPy BLAS CPU (80 ep) & 1.6312 & 1.1500 & 3.1200 \\
-VAE Linear (CPU) & PyTorch CPU (500 ep) & 2.5845 & 0.4820 & 1.4920 \\
-VAE Não Linear (CPU) & PyTorch CPU (500 ep) & 3.0689 & 1.3700 & 1.6360 \\
-VAE Linear (CUDA) & PyTorch CUDA (500 ep) & 1.2640 & 0.4240 & 1.8500 \\
-VAE Não Linear (CUDA) & PyTorch CUDA (500 ep) & 0.9439 & 0.5240 & 1.9750 \\
+MF (SGD Ref.) & Python CPU (20 ep) & 11.7369 & 0.9160 & 15.1340 \\
+MF (SGD PyTorch) & PyTorch cuda (30 ep) & 2.2529 & 0.9750 & 5.1010 \\
+PPCA (EM) & NumPy BLAS CPU (80 ep) & 1.9713 & 1.3250 & 3.0620 \\
+VAE Linear (CPU) & PyTorch CPU (500 ep) & 2.5498 & 12.4570 & 2.2490 \\
+VAE Não Linear (CPU) & PyTorch CPU (500 ep) & 3.2728 & 1.5150 & 1.4530 \\
+VAE Linear (CUDA) & PyTorch CUDA (500 ep) & 1.2825 & 0.3990 & 1.9430 \\
+VAE Não Linear (CUDA) & PyTorch CUDA (500 ep) & 0.9882 & 0.5480 & 1.9970 \\
 \bottomrule
 \end{tabular}
 ```
@@ -336,15 +336,15 @@ Toy Story (1995) & VAE Linear & Bean (1997); Pollyanna (1960); City Slickers II:
 
 | propensity_mode | gamma | val_rmse_mean | val_rmse_std | val_mae_mean | val_mae_std | fit_time_mean | val_ips_rmse_mean | val_ips_rmse_std |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| item | 0.0000 | 0.9281 | 0.0048 | 0.7328 | 0.0031 | 1.7992 | 0.9774 | 0.0072 |
-| item | 0.2500 | 0.9327 | 0.0050 | 0.7366 | 0.0031 | 1.7831 | 0.9756 | 0.0065 |
-| item | 0.5000 | 0.9387 | 0.0049 | 0.7418 | 0.0030 | 1.8386 | 0.9786 | 0.0064 |
-| item | 0.7500 | 0.9445 | 0.0045 | 0.7473 | 0.0027 | 1.5641 | 0.9829 | 0.0062 |
-| item | 1.0000 | 0.9500 | 0.0042 | 0.7534 | 0.0026 | 1.5341 | 0.9860 | 0.0060 |
-| user_item | 0.2500 | 0.9365 | 0.0047 | 0.7398 | 0.0031 | 1.5505 | 0.9779 | 0.0062 |
-| user_item | 0.5000 | 0.9458 | 0.0041 | 0.7477 | 0.0027 | 1.8630 | 0.9827 | 0.0051 |
-| user_item | 0.7500 | 0.9529 | 0.0037 | 0.7544 | 0.0025 | 2.0037 | 0.9868 | 0.0043 |
-| user_item | 1.0000 | 0.9593 | 0.0036 | 0.7611 | 0.0025 | 1.9481 | 0.9899 | 0.0039 |
+| item | 0.0000 | 0.9281 | 0.0048 | 0.7328 | 0.0031 | 1.9099 | 0.9774 | 0.0072 |
+| item | 0.2500 | 0.9327 | 0.0050 | 0.7366 | 0.0031 | 1.6503 | 0.9756 | 0.0065 |
+| item | 0.5000 | 0.9387 | 0.0049 | 0.7418 | 0.0030 | 1.8511 | 0.9786 | 0.0064 |
+| item | 0.7500 | 0.9445 | 0.0045 | 0.7473 | 0.0027 | 1.9154 | 0.9829 | 0.0062 |
+| item | 1.0000 | 0.9500 | 0.0042 | 0.7534 | 0.0026 | 1.6940 | 0.9860 | 0.0060 |
+| user_item | 0.2500 | 0.9365 | 0.0047 | 0.7398 | 0.0031 | 1.6580 | 0.9779 | 0.0062 |
+| user_item | 0.5000 | 0.9458 | 0.0041 | 0.7477 | 0.0027 | 1.7068 | 0.9827 | 0.0051 |
+| user_item | 0.7500 | 0.9529 | 0.0037 | 0.7544 | 0.0025 | 2.1933 | 0.9868 | 0.0043 |
+| user_item | 1.0000 | 0.9593 | 0.0036 | 0.7611 | 0.0025 | 1.6902 | 0.9899 | 0.0039 |
 
 <details><summary>LaTeX (etapa3_ipw_cv.tex)</summary>
 
@@ -353,15 +353,15 @@ Toy Story (1995) & VAE Linear & Bean (1997); Pollyanna (1960); City Slickers II:
 \toprule
 propensity\_mode & gamma & val\_rmse\_mean & val\_rmse\_std & val\_mae\_mean & val\_mae\_std & fit\_time\_mean & val\_ips\_rmse\_mean & val\_ips\_rmse\_std \\
 \midrule
-item & 0.0000 & 0.9281 & 0.0048 & 0.7328 & 0.0031 & 1.7992 & 0.9774 & 0.0072 \\
-item & 0.2500 & 0.9327 & 0.0050 & 0.7366 & 0.0031 & 1.7831 & 0.9756 & 0.0065 \\
-item & 0.5000 & 0.9387 & 0.0049 & 0.7418 & 0.0030 & 1.8386 & 0.9786 & 0.0064 \\
-item & 0.7500 & 0.9445 & 0.0045 & 0.7473 & 0.0027 & 1.5641 & 0.9829 & 0.0062 \\
-item & 1.0000 & 0.9500 & 0.0042 & 0.7534 & 0.0026 & 1.5341 & 0.9860 & 0.0060 \\
-user\_item & 0.2500 & 0.9365 & 0.0047 & 0.7398 & 0.0031 & 1.5505 & 0.9779 & 0.0062 \\
-user\_item & 0.5000 & 0.9458 & 0.0041 & 0.7477 & 0.0027 & 1.8630 & 0.9827 & 0.0051 \\
-user\_item & 0.7500 & 0.9529 & 0.0037 & 0.7544 & 0.0025 & 2.0037 & 0.9868 & 0.0043 \\
-user\_item & 1.0000 & 0.9593 & 0.0036 & 0.7611 & 0.0025 & 1.9481 & 0.9899 & 0.0039 \\
+item & 0.0000 & 0.9281 & 0.0048 & 0.7328 & 0.0031 & 1.9099 & 0.9774 & 0.0072 \\
+item & 0.2500 & 0.9327 & 0.0050 & 0.7366 & 0.0031 & 1.6503 & 0.9756 & 0.0065 \\
+item & 0.5000 & 0.9387 & 0.0049 & 0.7418 & 0.0030 & 1.8511 & 0.9786 & 0.0064 \\
+item & 0.7500 & 0.9445 & 0.0045 & 0.7473 & 0.0027 & 1.9154 & 0.9829 & 0.0062 \\
+item & 1.0000 & 0.9500 & 0.0042 & 0.7534 & 0.0026 & 1.6940 & 0.9860 & 0.0060 \\
+user\_item & 0.2500 & 0.9365 & 0.0047 & 0.7398 & 0.0031 & 1.6580 & 0.9779 & 0.0062 \\
+user\_item & 0.5000 & 0.9458 & 0.0041 & 0.7477 & 0.0027 & 1.7068 & 0.9827 & 0.0051 \\
+user\_item & 0.7500 & 0.9529 & 0.0037 & 0.7544 & 0.0025 & 2.1933 & 0.9868 & 0.0043 \\
+user\_item & 1.0000 & 0.9593 & 0.0036 & 0.7611 & 0.0025 & 1.6902 & 0.9899 & 0.0039 \\
 \bottomrule
 \end{tabular}
 ```
@@ -395,25 +395,5 @@ MF-IPW (item, gamma=0.25) & 0.9173 [0.9080, 0.9269] & 0.9480 [0.9317, 0.9652] & 
 ### Figuras mapeadas
 - `results/figures/etapas12_summary.png` (OK)
 - `results/figures/etapa3_ipw_stratified.png` (OK)
-
----
-
-## Visualizações Extras (`results/figures_extra/`, geradas via `uv run python -m src.visualizations`)
-
-Todas exportadas em **PNG (300 DPI)** e **PDF vetorial** usando apenas Matplotlib e Seaborn, sem vazamento do conjunto de teste:
-
-### 1. Treinamento (`results/figures_extra/training/`)
-- `results/figures_extra/training/training_validation_curves.{png,pdf}` — Curvas de treino vs. validação (Fold 1) para MF, MF-IPW, VAE Linear e VAE Não Linear (evidencia o sobreajuste do VAE Não Linear após a época 181, gap final `+0.3069`).
-- `results/figures_extra/training/vae_loss_decomposition.{png,pdf}` — Decomposição em Erro de Reconstrução, Divergência KL e ELBO (evidencia *posterior collapse* em $\beta=5.0$ com KL final `0.16 nats` vs. `18.68 nats` em $\beta=0.1$).
-- `results/figures_extra/training/ppca_convergence.{png,pdf}` — Log-verossimilhança marginal exata no treino (monótona no EM), log-verossimilhança preditiva na validação e taxa $|\Delta \mathcal{L}_t|$ em escala log.
-
-### 2. Otimização (`results/figures_extra/optimization/`)
-- `results/figures_extra/optimization/cv_fold_boxplots.{png,pdf}` — Distribuição do Val RMSE nos 5 folds (com os 5 pontos individuais) para as melhores configurações dos 8 modelos (`results/tables/cv_fold_scores.csv`).
-- `results/figures_extra/optimization/parallel_coordinates.{png,pdf}` — Coordenadas paralelas dos grids de hiperparâmetros da MF e do PPCA (evidenciando o cruzamento entre ótimo de Val RMSE e ótimo de Val NLL).
-
-### 3. Avaliação e Exposição (`results/figures_extra/evaluation/`)
-- `results/figures_extra/evaluation/ranking_at_k.{png,pdf}` — `Precision@K`, `NDCG@K`, `Hit-Rate@K` e `Coverage@K` para $K \in \{1, 5, 10, 20, 50\}$ (`results/tables/ranking_at_k.csv`).
-- `results/figures_extra/evaluation/residual_distribution.{png,pdf}` — Densidade dos resíduos $e_{ui} = r_{ui} - \hat{r}_{ui}$ e viés condicional por nota real (`results/tables/residual_summary.csv`).
-- `results/figures_extra/evaluation/lorenz_gini.{png,pdf}` — Curva de Lorenz (com zoom no Top-10%) e Índice de Gini da exposição Top-10 (`results/tables/lorenz_gini_summary.csv`).
 
 ---

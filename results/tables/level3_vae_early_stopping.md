@@ -1,0 +1,3 @@
+| best_epochs_cv | val_rmse_mean | val_rmse_std | rmse | rmse_ci_low | rmse_ci_high | mae | mae_ci_low | mae_ci_high | nll | nll_ci_low | nll_ci_high | infer_time_sec | precision@10 | precision@10_ci_low | precision@10_ci_high | hit_rate@10 | hit_rate@10_ci_low | hit_rate@10_ci_high | ndcg@10 | ndcg@10_ci_low | ndcg@10_ci_high | coverage@10 | mean_rec_pop@10 | n_eval_users |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 161.0000 | 0.9512 | 0.0060 | 0.9334 | 0.9241 | 0.9434 | 0.7338 | 0.7262 | 0.7418 | 1.4951 | 1.4909 | 1.4996 | 0.0006 | 0.0005 | 0.0001 | 0.0011 | 0.0054 | 0.0011 | 0.0108 | 0.0005 | 0.0001 | 0.0011 | 0.0488 | 2.0065 | 929.0000 |

@@ -1,9 +1,9 @@
 | Modelo | Backend | Treino (s) | Inferência Teste 20K (ms) | Inferência Matriz 1.58M (ms) |
 | --- | --- | --- | --- | --- |
-| MF (SGD Ref.) | Python CPU (20 ep) | 11.1967 | 0.9970 | 7.1080 |
-| MF (SGD PyTorch) | PyTorch cuda (30 ep) | 2.1798 | 0.9660 | 3.7160 |
-| PPCA (EM) | NumPy BLAS CPU (80 ep) | 1.6312 | 1.1500 | 3.1200 |
-| VAE Linear (CPU) | PyTorch CPU (500 ep) | 2.5845 | 0.4820 | 1.4920 |
-| VAE Não Linear (CPU) | PyTorch CPU (500 ep) | 3.0689 | 1.3700 | 1.6360 |
-| VAE Linear (CUDA) | PyTorch CUDA (500 ep) | 1.2640 | 0.4240 | 1.8500 |
-| VAE Não Linear (CUDA) | PyTorch CUDA (500 ep) | 0.9439 | 0.5240 | 1.9750 |
+| MF (SGD Ref.) | Python CPU (20 ep) | 11.7369 | 0.9160 | 15.1340 |
+| MF (SGD PyTorch) | PyTorch cuda (30 ep) | 2.2529 | 0.9750 | 5.1010 |
+| PPCA (EM) | NumPy BLAS CPU (80 ep) | 1.9713 | 1.3250 | 3.0620 |
+| VAE Linear (CPU) | PyTorch CPU (500 ep) | 2.5498 | 12.4570 | 2.2490 |
+| VAE Não Linear (CPU) | PyTorch CPU (500 ep) | 3.2728 | 1.5150 | 1.4530 |
+| VAE Linear (CUDA) | PyTorch CUDA (500 ep) | 1.2825 | 0.3990 | 1.9430 |
+| VAE Não Linear (CUDA) | PyTorch CUDA (500 ep) | 0.9882 | 0.5480 | 1.9970 |
